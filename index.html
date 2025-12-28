@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diário de Desinflamação | Fernanda Moreno</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- ESTÉTICA PAPELARIA --- */
+        :root {
+            --paper: #fdfbf7;
+            --ink: #2c3e50;
+            --marker-high: #fff9c4;
+            --green-pen: #27ae60;
+            --red-pen: #c0392b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #f0f0f0;
+            color: var(--ink);
+            font-family: 'Nunito', sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 { font-family: 'Patrick Hand', cursive; letter-spacing: 1px; }
+
+        .journal-page {
+            max-width: 800px;
+            margin: 40px auto;
+            background: var(--paper);
+            background-image: radial-gradient(#d0d0d0 1px, transparent 1px);
+            background-size: 20px 20px;
+            padding: 60px 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+            min-height: 100vh;
+        }
+
+        .tape {
+            background-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            position: absolute;
+            height: 30px; width: 120px;
+            transform: rotate(-3deg);
+            z-index: 10;
+            top: -15px; left: 50%; margin-left: -60px;
+            opacity: 0.8;
+            border-left: 2px dashed rgba(0,0,0,0.1);
+            border-right: 2px dashed rgba(0,0,0,0.1);
+        }
+
+        .highlight {
+            background: linear-gradient(to bottom, transparent 60%, var(--marker-high) 60%);
+            display: inline; padding: 0 5px;
+        }
+        
+        .btn-doodle {
+            display: block; width: 100%; max-width: 350px; margin: 30px auto;
+            padding: 15px; text-align: center;
+            font-family: 'Patrick Hand', cursive; font-size: 1.5rem;
+            color: white; background: #ff6b6b;
+            border: 2px solid #333;
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            text-decoration: none; transition: 0.3s; box-shadow: 4px 4px 0 #333;
+            cursor: pointer;
+        }
+        .btn-doodle:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #333; }
+
+        .hero { text-align: center; margin-bottom: 60px; }
+        .hero h1 { font-size: 3.5rem; line-height: 1; margin-bottom: 20px; }
+        
+        .polaroid {
+            background: #fff; padding: 15px 15px 50px 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            transform: rotate(3deg); width: 80%; margin: 20px auto;
+            font-family: 'Patrick Hand', cursive; font-size: 1.2rem; color: #555;
+            text-align: center; border: 1px solid #ddd;
+        }
+
+        /* --- SESSÃO DE ANIMAÇÃO --- */
+        .sketch-section { position: relative; height: 200vh; }
+        .sticky-book { position: sticky; top: 50px; display: flex; flex-direction: column; align-items: center; }
+
+        .visual-container { width: 300px; height: 600px; position: relative; margin-top: 20px; }
+        .real-body-img { width: 100%; height: 100%; object-fit: contain; opacity: 0.9; filter: contrast(1.1) sepia(0.2); transition: filter 0.5s; }
+        .scribble-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+        .red-scribble { fill: none; stroke: var(--red-pen); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+        .green-scribble { fill: none; stroke: var(--green-pen); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1200; stroke-dashoffset: 1200; }
+
+        .note-bubble {
+            position: absolute; padding: 10px; width: 140px; box-shadow: 2px 2px 5px rgba(0,0,0,0.15);
+            font-family: 'Patrick Hand', cursive; font-size: 1rem; line-height: 1.2; text-align: center; opacity: 0; transition: all 0.5s ease-in-out; transform: scale(0.9); z-index: 20;
+        }
+        .note-bad { background: #fffde7; border: 1px solid #fbc02d; color: #e65100; }
+        .note-good { background: #e8f5e9; border: 1px solid #66bb6a; color: #1b5e20; }
+        .nb-1 { top: 40px; right: -90px; transform: rotate(3deg); }
+        .nb-2 { top: 250px; left: -90px; transform: rotate(-2deg); }
+        .nb-3 { bottom: 80px; right: -80px; transform: rotate(1deg); }
+        .ng-1 { top: 60px; left: -90px; transform: rotate(-3deg); }
+        .ng-2 { top: 280px; right: -90px; transform: rotate(2deg); }
+        .ng-3 { bottom: 100px; left: -80px; transform: rotate(-1deg); }
+        .note-bubble.visible { opacity: 1; transform: scale(1) rotate(0deg); }
+
+        .t-chart { border: 2px solid var(--ink); border-radius: 10px; margin: 60px 0; overflow: hidden; background: #fff; }
+        .t-head { display: grid; grid-template-columns: 1fr 1fr; background: var(--ink); color: white; font-family: 'Patrick Hand', cursive; font-size: 1.2rem; padding: 10px; text-align: center; }
+        .t-body { display: grid; grid-template-columns: 1fr 1fr; }
+        .t-col { padding: 20px; }
+        .t-col:first-child { border-right: 2px dashed var(--ink); }
+        .t-col ul { list-style: none; }
+        .t-col li { margin-bottom: 15px; padding-left: 20px; position: relative; }
+        .bad-list li::before { content: '☹'; position: absolute; left: 0; color: var(--red-pen); }
+        .good-list li::before { content: '☺'; position: absolute; left: 0; color: var(--green-pen); }
+
+        .post-it-grid { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 40px; }
+        .post-it { width: 200px; height: 200px; padding: 20px; font-family: 'Patrick Hand', cursive; font-size: 1.1rem; display: flex; align-items: center; text-align: center; box-shadow: 3px 3px 10px rgba(0,0,0,0.1); color: #444; }
+        .pink { background: #ffcdd2; transform: rotate(2deg); }
+        .blue { background: #b3e5fc; transform: rotate(-2deg); }
+        .yellow { background: #fff9c4; transform: rotate(1deg); }
+
+        /* --- BIO SECTION --- */
+        .bio-section { margin-top: 80px; display: flex; flex-direction: column; gap: 30px; align-items: center; border-top: 2px dashed #ccc; padding-top: 40px; }
+        
+        .bio-header { 
+            display: flex; align-items: center; gap: 20px; width: 100%; 
+            background: #fdfdfd; padding: 20px; border-radius: 10px; border: 1px solid #eee;
+        }
+        
+        /* CORREÇÃO DO POSICIONAMENTO DA FOTO */
+        .bio-img { 
+            width: 120px; height: 120px; 
+            border-radius: 50%; 
+            border: 4px dashed var(--ink); 
+            object-fit: cover; 
+            object-position: top center; /* <--- Puxa a foto para mostrar mais o topo */
+            flex-shrink: 0; 
+        }
+        
+        .bio-intro-text h3 { font-size: 2rem; margin-bottom: 10px; }
+        .bio-intro-text p { font-family: 'Patrick Hand', cursive; font-size: 1.2rem; color: #666; font-style: italic; }
+
+        .bio-text { text-align: left; font-size: 1.05rem; }
+        .bio-text p { margin-bottom: 15px; line-height: 1.7; }
+
+        .coupon { border: 3px dashed var(--red-pen); padding: 30px; text-align: center; margin-top: 60px; background: #fff; transform: rotate(-1deg); position: relative; }
+        .scissors { position: absolute; top: -15px; left: 20px; background: #fff; padding: 0 5px; font-size: 1.5rem; }
+        .scarcity-text { color: var(--red-pen); font-family: 'Patrick Hand', cursive; font-size: 1.2rem; background: #ffebee; padding: 5px; display: inline-block; margin-bottom: 10px; transform: rotate(2deg); }
+
+        /* --- NOTIFICAÇÕES (TOAST) --- */
+        #notification-container {
+            position: fixed; bottom: 20px; left: 20px; z-index: 999;
+        }
+        .toast {
+            background: #fff;
+            border: 2px solid var(--ink);
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 10px;
+            box-shadow: 5px 5px 0 rgba(0,0,0,0.1);
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1rem;
+            display: flex; align-items: center; gap: 10px;
+            transform: translateX(-150%);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 300px;
+        }
+        .toast.show { transform: translateX(0); }
+        .toast-icon { font-size: 1.5rem; }
+
+        /* --- POPUP SAÍDA --- */
+        .popup-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 10000;
+            display: none; justify-content: center; align-items: center;
+        }
+        .popup-paper {
+            background: #fffbe0;
+            width: 90%; max-width: 400px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            transform: rotate(-2deg);
+            position: relative;
+        }
+        .popup-tape {
+            position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+            width: 100px; height: 30px; background: rgba(255,255,255,0.8);
+            border-left: 2px dashed #ccc; border-right: 2px dashed #ccc;
+        }
+        .close-popup {
+            position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; color: #888;
+        }
+
+        @media (max-width: 600px) {
+            .journal-page { width: 100%; padding: 40px 10px; margin: 0; }
+            .visual-container { width: 100%; height: 500px; }
+            .note-bubble { width: 110px; font-size: 0.9rem; padding: 5px; }
+            .nb-1 { right: 0; top: 20px; }
+            .nb-2 { left: 0; top: 200px; }
+            .nb-3 { right: 0; bottom: 50px; }
+            .ng-1 { left: 0; top: 40px; }
+            .ng-2 { right: 0; top: 220px; }
+            .ng-3 { left: 0; bottom: 70px; }
+            .bio-header { flex-direction: column; text-align: center; }
+            .bio-text { text-align: left; }
+            #notification-container { left: 50%; transform: translateX(-50%); width: 90%; bottom: 10px; }
+            .toast { width: 100%; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NOTIFICATION CONTAINER -->
+    <div id="notification-container"></div>
+
+    <!-- POPUP SAÍDA -->
+    <div id="exit-popup" class="popup-overlay">
+        <div class="popup-paper">
+            <div class="popup-tape"></div>
+            <span class="close-popup" onclick="closePopup()">&times;</span>
+            <h2 style="color: var(--red-pen);">Ei, não vá ainda!</h2>
+            <p style="font-size: 1.1rem; margin: 20px 0;">Essa oportunidade se encerra à meia-noite <strong>ou até acabarem as vagas</strong>.</p>
+            
+            <!-- CONTADOR DE VAGAS DO POPUP -->
+            <p style="font-weight: bold; margin-bottom: 20px;">
+                Restam apenas <span id="popup-spots-count" style="color: var(--red-pen); font-size: 1.4rem;">...</span> vagas com desconto.
+            </p>
+            
+            <a href="#" class="btn-doodle" onclick="closePopup()">Garantir Desconto</a>
+        </div>
+    </div>
+
+    <div class="journal-page">
+        <div class="tape"></div>
+
+        <!-- HERO -->
+        <section class="hero">
+            <p style="text-transform: uppercase; font-size: 0.8rem; letter-spacing: 2px;">Diário de Saúde • Vol. 1</p>
+            <h1>Querida, vamos <span class="highlight">desinflamar?</span></h1>
+            <p>Um guia gentil para devolver a paz ao seu corpo.</p>
+            
+            <div class="polaroid">
+                <!-- CAPA DO GUIA -->
+                <div style="height: auto; min-height: 150px; background: #eee; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                    <img src="capa.png" alt="Guia O Corpo Sabe" style="width: 100%; height: auto; display: block;">
+                </div>
+                <span>Seu novo companheiro &hearts;</span>
+            </div>
+        </section>
+
+        <!-- ANIMAÇÃO -->
+        <section class="sketch-section">
+            <div class="sticky-book">
+                <h2 style="margin-bottom: 10px;">Diagnóstico Visual</h2>
+                <p style="font-size: 0.9rem; color: #777; margin-bottom: 20px;">(Role para ver a transformação)</p>
+
+                <div class="visual-container">
+                    
+                    <img src="body.png" alt="Corpo Humano" class="real-body-img" id="base-photo">
+
+                    <div class="note-bubble note-bad nb-1">Dor de cabeça & Mente cansada</div>
+                    <div class="note-bubble note-bad nb-2">Barriga inchada & Gases</div>
+                    <div class="note-bubble note-bad nb-3">Cansaço nas pernas</div>
+
+                    <div class="note-bubble note-good ng-1">Pele viçosa & Mente clara</div>
+                    <div class="note-bubble note-good ng-2">Intestino "reloginho"</div>
+                    <div class="note-bubble note-good ng-3">Energia o dia todo!</div>
+
+                    <svg class="scribble-layer" viewBox="0 0 200 600" preserveAspectRatio="none">
+                        <g id="red-layer">
+                            <path class="red-scribble" d="M80,40 L120,45 L80,50 L120,55 M90,30 L110,60" />
+                            <path class="red-scribble" d="M100,280 Q120,280 120,300 Q120,320 100,320 Q80,320 80,300 Q80,290 100,290" />
+                            <path class="red-scribble" d="M40,200 L20,190 M160,200 L180,190 M100,20 L100,5" stroke-width="2"/>
+                        </g>
+                        <g id="green-layer">
+                            <path class="green-scribble" id="aura-path" 
+                                  d="M50,580 L50,450 Q40,400 30,350 Q10,250 20,180 Q30,120 60,80 Q80,40 100,30 Q120,40 140,80 Q170,120 180,180 Q190,250 170,350 Q160,400 150,450 L150,580" 
+                                  stroke-dasharray="1200" stroke-dashoffset="1200" />
+                            <path class="green-scribble" id="heart-path" 
+                                  d="M100,180 Q90,160 100,150 Q110,160 100,180" 
+                                  stroke-dasharray="100" stroke-dashoffset="100" stroke-width="3" />
+                            <path class="green-scribble" id="sparkle-path" 
+                                  d="M150,100 L160,90 M150,100 L140,90 M150,100 L150,85 M150,100 L150,115" 
+                                  stroke-dasharray="50" stroke-dashoffset="50" stroke-width="2" />
+                        </g>
+                    </svg>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- CHECKLIST -->
+        <h2 style="text-align: center; margin-top: 40px;">Checklist da Mudança</h2>
+        <div class="t-chart">
+            <div class="t-head">
+                <div>Agora</div>
+                <div>Em 21 Dias</div>
+            </div>
+            <div class="t-body">
+                <div class="t-col bad-list">
+                    <ul>
+                        <li>Acorda inchada</li>
+                        <li>Roupas apertando</li>
+                        <li>Depende de café</li>
+                    </ul>
+                </div>
+                <div class="t-col good-list">
+                    <ul>
+                        <li>Disposição real</li>
+                        <li>Desinchaço visível</li>
+                        <li>Energia natural</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- MURAL -->
+        <h2 style="text-align: center;">Mural do Amor</h2>
+        <div class="post-it-grid">
+            <div class="post-it pink">"Parece que tirei um peso das costas." <br>- Ana K.</div>
+            <div class="post-it blue">"Voltei a usar minhas calças favoritas!" <br>- Mari S.</div>
+            <div class="post-it yellow">"Meu intestino funciona todo dia." <br>- Pati L.</div>
+        </div>
+
+        <!-- BIO SECTION (FOTO FERNANDA) -->
+        <div class="bio-section">
+            <div class="bio-header">
+                <img src="fernanda.png" alt="Fernanda Moreno" class="bio-img">
+                <div class="bio-intro-text">
+                    <h3>Oi, eu sou a Fernanda!</h3>
+                    <p>"Acredito que saúde não precisa ser complicada. Compilei minhas melhores estratégias neste diário para te guiar pela mão."</p>
+                </div>
+            </div>
+            <div class="bio-text">
+                <p><strong>Fernanda Moreno</strong> é pesquisadora de saúde natural, alimentação consciente e longevidade, com quase uma década de estudo e prática. Mas sua jornada começou como a de muitas mulheres: tentando encontrar respostas para um corpo cansado, uma rotina pesada e uma saúde que parecia escapar pelas mãos.</p>
+                <p>Durante anos, Fernanda acreditou que viver com enxaqueca, rinite, intestino preso e falta de energia era “normal”. Afinal, era assim com todo mundo. Até que decidiu investigar com profundidade o que estava por trás desses sintomas e descobriu o que quase ninguém fala: <strong>o corpo não adoece do nada: ele reage, silenciosamente, ao que recebe todos os dias.</strong></p>
+                <p>Desde então, ela se tornou referência em um novo olhar sobre saúde, mais simples, mais verdadeiro e muito mais poderoso. Criadora do projeto <em>O Corpo Sabe</em>, Fernanda já impactou muitas pessoas com seu conteúdo, suas vivências e sua forma única de traduzir ciência em práticas possíveis.</p>
+            </div>
+        </div>
+
+        <!-- OFERTA -->
+        <div class="coupon" id="final">
+            <div class="scissors">✂</div>
+            <h3>CUPOM APLICADO!</h3>
+            <p class="scarcity-text">Oferta promocional para as 50 primeiras</p>
+            <p style="font-size: 1.2rem; margin: 10px 0;">Acesso Completo + Lista de Compras</p>
+            <h2 style="color: var(--red-pen); font-size: 2.5rem;">R$ 29,90</h2>
+            <a href="#" class="btn-doodle">Pegar meu Guia &rarr;</a>
+        </div>
+        
+    </div>
+
+    <script>
+        // --- ANIMAÇÃO SCROLL ---
+        const sketchSection = document.querySelector('.sketch-section');
+        const redLayer = document.getElementById('red-layer');
+        const auraPath = document.getElementById('aura-path');
+        const heartPath = document.getElementById('heart-path');
+        const sparklePath = document.getElementById('sparkle-path');
+        const basePhoto = document.getElementById('base-photo');
+        const notesBad = document.querySelectorAll('.note-bad');
+        const notesGood = document.querySelectorAll('.note-good');
+
+        window.addEventListener('scroll', () => {
+            const sectionTop = sketchSection.offsetTop;
+            const sectionHeight = sketchSection.offsetHeight;
+            const scrollY = window.scrollY;
+            const windowHeight = window.innerHeight;
+
+            let progress = (scrollY - sectionTop + 100) / (sectionHeight - windowHeight);
+            progress = Math.max(0, Math.min(1, progress));
+
+            let opacityRed = 1 - (progress * 3); 
+            redLayer.style.opacity = Math.max(0, opacityRed);
+
+            if(progress > 0.3) {
+                basePhoto.style.filter = "contrast(1.2) sepia(0) brightness(1.1)";
+            } else {
+                basePhoto.style.filter = "contrast(1.1) sepia(0.2)";
+            }
+
+            const drawAura = 1200 - (progress * 1200);
+            const drawHeart = 100 - (progress * 100);
+            const drawSparkle = 50 - (progress * 50);
+
+            auraPath.style.strokeDashoffset = Math.max(0, drawAura);
+            heartPath.style.strokeDashoffset = Math.max(0, drawHeart);
+            sparklePath.style.strokeDashoffset = Math.max(0, drawSparkle);
+
+            if(progress < 0.25) {
+                notesBad.forEach(n => n.classList.add('visible'));
+                notesGood.forEach(n => n.classList.remove('visible'));
+            } else if (progress > 0.5) {
+                notesBad.forEach(n => n.classList.remove('visible'));
+                notesGood.forEach(n => n.classList.add('visible'));
+            } else {
+                notesBad.forEach(n => n.classList.remove('visible'));
+                notesGood.forEach(n => n.classList.remove('visible'));
+            }
+        });
+
+        // --- SISTEMA DE NOTIFICAÇÕES (LÓGICA VINCULADA) ---
+        const notifyContainer = document.getElementById('notification-container');
+        const names = ['Juliana', 'Carla', 'Beatriz', 'Mariana', 'Fernanda', 'Patrícia', 'Larissa', 'Camila', 'Bruna'];
+        const cities = ['SP', 'RJ', 'MG', 'RS', 'PR', 'BA', 'SC', 'PE'];
+
+        // Vagas Iniciais (15-20)
+        let currentSpots = Math.floor(Math.random() * 6) + 15; 
+
+        function createToast(htmlContent) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = htmlContent;
+            notifyContainer.appendChild(toast);
+
+            setTimeout(() => { toast.classList.add('show'); }, 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => { toast.remove(); }, 500);
+            }, 5000);
+        }
+
+        // Função Principal de Compra (que dispara a escassez depois)
+        function triggerPurchaseSequence() {
+            // 1. Notificação de Compra
+            const name = names[Math.floor(Math.random() * names.length)];
+            const city = cities[Math.floor(Math.random() * cities.length)];
+            const htmlBuy = `<span class="toast-icon">🛍️</span> <div><strong>${name} de ${city}</strong><br>acabou de comprar o Guia.</div>`;
+            createToast(htmlBuy);
+
+            // 2. Agenda a Notificação de Vagas para logo depois (3.5s depois)
+            setTimeout(() => {
+                triggerScarcity();
+            }, 3500);
+        }
+
+        function triggerScarcity() {
+            // Diminui vaga
+            const decrease = Math.floor(Math.random() * 2) + 1;
+            currentSpots -= decrease;
+            if(currentSpots < 2) currentSpots = 2; // Trava em 2
+
+            const htmlSpots = `<span class="toast-icon">🔥</span> <div><strong>Corre!</strong><br>Restam apenas ${currentSpots} vagas com desconto.</div>`;
+            createToast(htmlSpots);
+        }
+
+        // --- LOOP DE NOTIFICAÇÕES ---
+        
+        // Primeira sequência ao carregar (1.5s)
+        setTimeout(() => {
+            triggerPurchaseSequence();
+        }, 1500);
+
+        // Loop Infinito (a cada 25s)
+        setInterval(() => {
+            triggerPurchaseSequence();
+        }, 25000);
+
+
+        // --- POPUP SAÍDA COM VAGAS ATUALIZADAS ---
+        const exitPopup = document.getElementById('exit-popup');
+        const popupSpotsCount = document.getElementById('popup-spots-count');
+        let popupShown = false;
+
+        document.addEventListener('mouseleave', (e) => {
+            if(e.clientY < 0 && !popupShown) {
+                // Atualiza o texto do popup com as vagas atuais
+                popupSpotsCount.innerText = currentSpots;
+                
+                exitPopup.style.display = 'flex';
+                popupShown = true;
+            }
+        });
+
+        function closePopup() {
+            exitPopup.style.display = 'none';
+        }
+
+    </script>
+</body>
+</html>
